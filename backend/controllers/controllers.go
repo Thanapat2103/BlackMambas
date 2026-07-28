@@ -583,6 +583,7 @@ type TransactionInput struct {
 	Category    string  `json:"category"`
 	MemberID    uint    `json:"member_id"`
 	Receiver    string  `json:"receiver"`
+	ProofImage  string  `json:"proof_image"`
 	Note        string  `json:"note"`
 }
 
@@ -611,6 +612,7 @@ func (ctl *Controller) CreateTransaction(c *gin.Context) {
 		MemberID:     member.ID,
 		Status:       "Pending",
 		ApproverName: "รอการอนุมัติ",
+		ProofImage:   input.ProofImage,
 		Note:         input.Note,
 		BalanceAfter: 0,
 	}

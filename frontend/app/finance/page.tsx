@@ -11,7 +11,10 @@ import {
   XCircle,
   Trash2,
   FileSpreadsheet,
-  FileText
+  FileText,
+  Image as ImageIcon,
+  ExternalLink,
+  Eye
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/components/Toast";
@@ -31,7 +34,11 @@ export default function FinancePage() {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("ส่วนแบ่งปล้นใหญ่");
   const [receiver, setReceiver] = useState("");
+  const [proofImage, setProofImage] = useState("");
   const [note, setNote] = useState("");
+
+  // Slip Preview Modal State
+  const [selectedSlip, setSelectedSlip] = useState<{ isOpen: boolean; url: string; title: string } | null>(null);
 
   const fetchTransactions = async () => {
     try {
@@ -136,6 +143,7 @@ export default function FinancePage() {
           amount: parseFloat(amount),
           category,
           receiver,
+          proof_image: proofImage,
           note,
           member_id: 1,
         }),
@@ -144,6 +152,8 @@ export default function FinancePage() {
         setModalType(null);
         setAmount("");
         setNote("");
+        setProofImage("");
+        setReceiver("");
         fetchTransactions();
         showToast(
           "success",
@@ -182,64 +192,75 @@ export default function FinancePage() {
     const matchesSearch =
       t.sender_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       t.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      t.note?.toLowerCase().includes(searchTerm.toLowerCase());
+      t.id?.toString().includes(searchTerm);
     return matchesFilter && matchesSearch;
   });
 
+  const totalVaultBalance = transactions
+    .filter((t) => t.status === "Approved")
+    .reduce((acc, t) => (t.type === "Deposit" ? acc + t.amount : acc - t.amount), 0);
+
+  const pendingCount = transactions.filter((t) => t.status === "Pending").length;
+
   return (
-    <div className="space-y-6 font-kanit pb-10">
-      {/* Header & Quick Action Buttons */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#141414] p-6 rounded-xl border border-[#2A2A2A]">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="hud-pill bg-[#2ECC71]/15 text-[#2ECC71] border border-[#2ECC71]/40">
-              คลังการเงินแก๊ง
-            </span>
-            <span className="text-xs text-[#888888]">ระบบบริหารจัดการตู้เซฟ</span>
+    <div className="space-y-6">
+      {/* Top Banner Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="glass-card border border-[#C8A24C]/40 p-5 rounded-xl flex items-center justify-between">
+          <div>
+            <p className="text-[11px] font-bold text-[#888888] uppercase tracking-wider">
+              ยอดเงินคงเหลือในตู้เซฟกลาง
+            </p>
+            <p className="text-2xl font-bold text-[#C8A24C] mt-1">
+              ${totalVaultBalance.toLocaleString()}
+            </p>
           </div>
-          <h1 className="text-2xl font-black tracking-wide text-white">
-            ระบบฝากถอน & <span className="text-[#C8A24C]">ควบคุมคลังเงิน</span>
-          </h1>
-          <p className="text-xs text-[#888888]">
-            ฝากเงิน ถอนเงิน โอนเงินระหว่างสมาชิกแก๊ง พร้อมระบบอนุมัติรายการและส่งออกรายงาน
-          </p>
+          <div className="w-12 h-12 bg-[#C8A24C]/15 border border-[#C8A24C]/40 rounded-xl flex items-center justify-center">
+            <Wallet className="w-6 h-6 text-[#C8A24C]" />
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="glass-card border border-[#2A2A2A] p-5 rounded-xl flex items-center justify-between">
+          <div>
+            <p className="text-[11px] font-bold text-[#888888] uppercase tracking-wider">
+              รายการอนุมัติค้างอยู่ (Pending)
+            </p>
+            <p className="text-2xl font-bold text-[#F39C12] mt-1">
+              {pendingCount} รายการ
+            </p>
+          </div>
+          <div className="w-12 h-12 bg-[#F39C12]/15 border border-[#F39C12]/40 rounded-xl flex items-center justify-center">
+            <CheckCircle2 className="w-6 h-6 text-[#F39C12]" />
+          </div>
+        </div>
+
+        <div className="glass-card border border-[#2A2A2A] p-5 rounded-xl flex items-center justify-center gap-3">
           <button
             onClick={() => setModalType("Deposit")}
-            className="px-4 py-2.5 gold-button rounded-lg text-xs font-bold flex items-center gap-1.5"
+            className="flex-1 py-3 bg-[#2ECC71]/15 text-[#2ECC71] border border-[#2ECC71]/40 rounded-lg hover:bg-[#2ECC71]/30 font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
           >
-            <Plus className="w-4 h-4" /> ฝากเงินเข้าคลัง
+            <ArrowDownRight className="w-4 h-4" /> ฝากเงินเข้าเซฟ
           </button>
-          {isRoleAllowed(["Boss", "Miniboss"]) && (
-            <button
-              onClick={() => setModalType("Withdraw")}
-              className="px-4 py-2.5 bg-[#E74C3C]/20 text-[#E74C3C] border border-[#E74C3C]/40 hover:bg-[#E74C3C]/30 rounded-lg text-xs font-bold flex items-center gap-1.5"
-            >
-              <ArrowDownRight className="w-4 h-4" /> ถอนเงินจากคลัง
-            </button>
-          )}
           <button
-            onClick={() => setModalType("Transfer")}
-            className="px-4 py-2.5 bg-[#1D1D1D] hover:bg-[#2A2A2A] text-white border border-[#2A2A2A] rounded-lg text-xs font-bold flex items-center gap-1.5"
+            onClick={() => setModalType("Withdraw")}
+            className="flex-1 py-3 bg-[#E74C3C]/15 text-[#E74C3C] border border-[#E74C3C]/40 rounded-lg hover:bg-[#E74C3C]/30 font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
           >
-            <ArrowUpRight className="w-4 h-4" /> โอนเงินสมาชิก
+            <ArrowUpRight className="w-4 h-4" /> ถอนเงินตู้เซฟ
           </button>
         </div>
       </div>
 
-      {/* Export & Search Controls */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#141414] p-4 rounded-xl border border-[#2A2A2A]">
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-[#888888] absolute left-3 top-3" />
+      {/* Filters & Export */}
+      <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-[#141414] p-4 rounded-xl border border-[#2A2A2A]">
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="relative flex-1 md:w-64">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#888888]" />
             <input
               type="text"
+              placeholder="ค้นหาตามชื่อ, หมวดหมู่, รหัส..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="ค้นหาชื่อสมาชิก / หมายเหตุ..."
-              className="w-full bg-[#090909] border border-[#2A2A2A] focus:border-[#C8A24C] rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-[#888888] focus:outline-none"
+              className="w-full bg-[#090909] border border-[#2A2A2A] rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder-[#888888] focus:border-[#C8A24C] focus:outline-none"
             />
           </div>
 
@@ -282,7 +303,7 @@ export default function FinancePage() {
       </div>
 
       {/* Transactions Table */}
-      <div className="glass-card border border-[#2A2A2A] overflow-hidden">
+      <div className="glass-card border border-[#2A2A2A] overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-[#ECECEC]">
             <thead className="bg-[#1D1D1D] text-[10px] uppercase tracking-wider text-[#888888] border-b border-[#2A2A2A]">
@@ -292,6 +313,7 @@ export default function FinancePage() {
                 <th className="p-4">หมวดหมู่</th>
                 <th className="p-4">จำนวนเงิน ($)</th>
                 <th className="p-4">ผู้ทำรายการ</th>
+                <th className="p-4">หลักฐาน / สลิป</th>
                 <th className="p-4">สถานะ</th>
                 <th className="p-4">คงเหลือหลังทำรายการ</th>
                 <th className="p-4">วันที่ทำรายการ</th>
@@ -320,6 +342,27 @@ export default function FinancePage() {
                     ${tx.amount?.toLocaleString()}
                   </td>
                   <td className="p-4">{tx.sender_name}</td>
+                  
+                  {/* Slip / Proof Image Column */}
+                  <td className="p-4">
+                    {tx.proof_image ? (
+                      <button
+                        onClick={() =>
+                          setSelectedSlip({
+                            isOpen: true,
+                            url: tx.proof_image,
+                            title: `รายการ #${tx.id} - ${tx.sender_name} ($${tx.amount?.toLocaleString()})`,
+                          })
+                        }
+                        className="flex items-center gap-1.5 px-2.5 py-1 bg-[#C8A24C]/15 hover:bg-[#C8A24C]/30 text-[#C8A24C] border border-[#C8A24C]/40 rounded text-[11px] font-bold transition-all"
+                      >
+                        <ImageIcon className="w-3.5 h-3.5" /> ดูสลิป
+                      </button>
+                    ) : (
+                      <span className="text-[#666666] text-[11px] italic">ไม่มีสลิป</span>
+                    )}
+                  </td>
+
                   <td className="p-4">
                     {tx.status === "Approved" ? (
                       <span className="flex items-center gap-1 text-[#2ECC71] font-bold text-[11px]">
@@ -379,7 +422,7 @@ export default function FinancePage() {
         </div>
       </div>
 
-      {/* Transaction Action Modal */}
+      {/* Transaction Action Modal (Deposit/Withdraw) */}
       <AnimatePresence>
         {modalType && (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -393,7 +436,7 @@ export default function FinancePage() {
                 <Wallet className="w-5 h-5 text-[#C8A24C]" /> ทำรายการ {modalType === "Deposit" ? "ฝากเงิน" : modalType === "Withdraw" ? "ถอนเงิน" : "โอนเงิน"}
               </h2>
               <p className="text-xs text-[#888888] mb-4">
-                ลงบันทึกการเคลื่อนไหวทางการเงินเข้าสู่สมุดบัญชีแก๊ง
+                ลงบันทึกการเคลื่อนไหวทางการเงินเข้าสู่สมุดบัญชีแก๊งพร้อมแนบหลักฐานสลิป
               </p>
 
               <form onSubmit={handleCreateTransaction} className="space-y-4">
@@ -424,7 +467,26 @@ export default function FinancePage() {
                     <option value="ขายอาวุธสงคราม">ขายอาวุธสงคราม</option>
                     <option value="บำรุงรักษาคลังอาวุธ">บำรุงรักษาคลังอาวุธ</option>
                     <option value="เงินเดือนสมาชิก">เงินเดือนสมาชิก</option>
+                    <option value="เงินบริจาคเข้าแก๊ง">เงินบริจาคเข้าแก๊ง</option>
                   </select>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-bold text-[#888888] uppercase block mb-1">
+                    แนบรูปสลิป / หลักฐานการโอน (URL รูปภาพ)
+                  </label>
+                  <input
+                    type="url"
+                    value={proofImage}
+                    onChange={(e) => setProofImage(e.target.value)}
+                    placeholder="https://i.imgur.com/example.jpg หรือลิงก์สลิป..."
+                    className="w-full bg-[#090909] border border-[#2A2A2A] focus:border-[#C8A24C] rounded-lg p-2.5 text-xs text-white focus:outline-none"
+                  />
+                  {proofImage && (
+                    <div className="mt-2 relative rounded-lg border border-[#2A2A2A] overflow-hidden max-h-32 bg-[#090909] p-1 flex justify-center">
+                      <img src={proofImage} alt="ตัวอย่างสลิป" className="object-contain max-h-28 rounded" />
+                    </div>
+                  )}
                 </div>
 
                 {modalType === "Transfer" && (
@@ -475,6 +537,61 @@ export default function FinancePage() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Slip Fullview Modal for Approvers */}
+      <AnimatePresence>
+        {selectedSlip?.isOpen && (
+          <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 font-kanit">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className="w-full max-w-xl bg-[#141414] border border-[#C8A24C]/40 rounded-xl p-6 shadow-2xl relative"
+            >
+              <button
+                onClick={() => setSelectedSlip(null)}
+                className="absolute top-4 right-4 text-[#888888] hover:text-white"
+              >
+                <XCircle className="w-6 h-6" />
+              </button>
+              <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
+                <ImageIcon className="w-5 h-5 text-[#C8A24C]" /> หลักฐานการโอน / สลิปธุรกรรม
+              </h3>
+              <p className="text-xs text-[#888888] mb-4">{selectedSlip.title}</p>
+              
+              <div className="bg-[#090909] border border-[#2A2A2A] rounded-lg p-2 flex items-center justify-center max-h-[65vh] overflow-hidden">
+                <img
+                  src={selectedSlip.url}
+                  alt="สลิปหลักฐาน"
+                  className="max-h-[60vh] object-contain rounded"
+                  onError={(e: any) => {
+                    e.target.onerror = null;
+                    e.target.src = "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&h=400&fit=crop";
+                  }}
+                />
+              </div>
+
+              <div className="mt-4 flex justify-between items-center">
+                <a
+                  href={selectedSlip.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs text-[#C8A24C] hover:underline flex items-center gap-1 font-semibold"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> เปิดรูปเต็มในแท็บใหม่
+                </a>
+                <button
+                  onClick={() => setSelectedSlip(null)}
+                  className="px-4 py-2 bg-[#1D1D1D] hover:bg-[#2A2A2A] text-xs font-bold text-white rounded-lg border border-[#2A2A2A]"
+                >
+                  ปิดหน้าต่าง
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
       {/* Confirm Modal for Finance Log Deletion */}
       <ConfirmModal
         isOpen={deleteConfirm.isOpen}

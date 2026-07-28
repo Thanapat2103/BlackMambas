@@ -88,6 +88,7 @@ type MoneyTransaction struct {
 	Member        Member         `gorm:"foreignKey:MemberID" json:"member"`
 	Status        string         `gorm:"default:'Approved'" json:"status"` // Pending, Approved, Rejected
 	ApproverName  string         `json:"approver_name"`
+	ProofImage    string         `json:"proof_image"`
 	Note          string         `json:"note"`
 	BalanceAfter  float64        `json:"balance_after"`
 	CreatedAt     time.Time      `json:"created_at"`
