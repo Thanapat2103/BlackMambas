@@ -1,0 +1,192 @@
+package main
+
+import (
+	"log"
+	"time"
+
+	"gang-ledger-backend/config"
+	"gang-ledger-backend/controllers"
+	"gang-ledger-backend/middleware"
+	"gang-ledger-backend/models"
+	"gang-ledger-backend/websocket"
+
+	"github.com/gin-contrib/cors"
+	"github.com/gin-gonic/gin"
+	"golang.org/x/crypto/bcrypt"
+	"github.com/glebarez/sqlite"
+	"gorm.io/gorm"
+)
+
+func main() {
+	cfg := config.LoadConfig()
+
+	// Initialize GORM Database with busy timeout
+	db, err := gorm.Open(sqlite.Open(cfg.DBSource+"?_busy_timeout=10000"), &gorm.Config{})
+	if err != nil {
+		log.Fatalf("Failed to connect to database: %v", err)
+	}
+
+	log.Println("[GANG LEDGER] Migrating database schemas...")
+	err = db.AutoMigrate(
+		&models.Permission{},
+		&models.Role{},
+		&models.User{},
+		&models.Member{},
+		&models.MoneyTransaction{},
+		&models.InventoryItem{},
+		&models.InventoryLog{},
+		&models.Vehicle{},
+		&models.VehicleLog{},
+		&models.Warehouse{},
+		&models.WarehouseLog{},
+		&models.Business{},
+		&models.BusinessLog{},
+		&models.Property{},
+		&models.ActivityLog{},
+		&models.Notification{},
+		&models.LoginLog{},
+		&models.GangVault{},
+	)
+	if err != nil {
+		log.Fatalf("AutoMigrate failed: %v", err)
+	}
+
+	// Seed Initial Data
+	seedDatabase(db)
+
+	// Initialize WebSocket Hub
+	hub := websocket.NewHub()
+	go hub.Run()
+
+	// Controller Setup
+	ctl := controllers.NewController(db, cfg, hub)
+
+	// Router Setup
+	r := gin.Default()
+
+	// CORS Config
+	corsConfig := cors.DefaultConfig()
+	corsConfig.AllowAllOrigins = true
+	corsConfig.AllowHeaders = []string{"Origin", "Content-Length", "Content-Type", "Authorization"}
+	r.Use(cors.New(corsConfig))
+
+	// Security & Rate Limiters
+	r.Use(middleware.SecurityHeaders())
+	limiter := middleware.NewRateLimiter(200, time.Minute)
+	r.Use(limiter.Middleware())
+
+	// WebSocket Endpoint
+	r.GET("/ws", func(c *gin.Context) {
+		websocket.HandleWS(hub, c)
+	})
+
+	// API Routes
+	api := r.Group("/api/v1")
+	{
+		// Public Auth
+		api.POST("/auth/login", ctl.Login)
+		api.POST("/auth/register", ctl.Register)
+
+		// Protected Routes
+		protected := api.Group("/")
+		protected.Use(middleware.JWTAuth(cfg))
+		{
+			protected.GET("/auth/me", ctl.Profile)
+			protected.PUT("/auth/me", ctl.UpdateProfile)
+			protected.GET("/dashboard", ctl.GetDashboardStats)
+
+			// Members & Roles (Boss & Miniboss Authorization)
+			protected.GET("/roles", ctl.GetRoles)
+			protected.GET("/members", ctl.GetMembers)
+			protected.POST("/members", middleware.RequireRole("Boss", "Miniboss"), ctl.AddMember)
+			protected.PUT("/members/:id/promote", middleware.RequireRole("Boss"), ctl.PromoteMember)
+			protected.PUT("/members/:id/demote", middleware.RequireRole("Boss"), ctl.DemoteMember)
+			protected.PUT("/members/:id/role", middleware.RequireRole("Boss"), ctl.UpdateMemberRole)
+			protected.DELETE("/members/:id", middleware.RequireRole("Boss"), ctl.DeleteMember)
+
+			// Finance
+			protected.GET("/finance", ctl.GetTransactions)
+			protected.POST("/finance", ctl.CreateTransaction)
+			protected.PUT("/finance/:id/approve", middleware.RequireRole("Boss", "Miniboss"), ctl.ApproveTransaction)
+			protected.PUT("/finance/:id/reject", middleware.RequireRole("Boss", "Miniboss"), ctl.RejectTransaction)
+			protected.DELETE("/finance/:id", middleware.RequireRole("Boss", "Miniboss"), ctl.DeleteTransaction)
+
+			// Inventory & Stash
+			protected.GET("/inventory", ctl.GetInventory)
+			protected.POST("/inventory", ctl.AddInventoryItem)
+			protected.PUT("/inventory/:id", ctl.UpdateInventoryItem)
+			protected.DELETE("/inventory/:id", ctl.DeleteInventoryItem)
+
+			// Warehouses & Activities
+			protected.GET("/warehouses", ctl.GetWarehouses)
+			protected.GET("/activities", ctl.GetActivities)
+			protected.GET("/logs", middleware.RequireRole("Boss", "Miniboss"), ctl.GetLogs)
+
+			// Global Search & Settings
+			protected.GET("/search", ctl.GlobalSearch)
+			protected.GET("/settings", ctl.GetSettings)
+			protected.POST("/settings", middleware.RequireRole("Boss"), ctl.UpdateSettings)
+		}
+	}
+
+	log.Printf("[GANG LEDGER] Server starting on port %s...", cfg.Port)
+	r.Run(":" + cfg.Port)
+}
+
+func seedDatabase(db *gorm.DB) {
+	var roleCount int64
+	db.Model(&models.Role{}).Count(&roleCount)
+	if roleCount > 0 {
+		return
+	}
+
+	roles := []models.Role{
+		{Name: models.RoleBoss, BadgeColor: "#C8A24C", Level: 100},
+		{Name: models.RoleMiniboss, BadgeColor: "#E3C26E", Level: 80},
+		{Name: models.RoleLeader, BadgeColor: "#9B59B6", Level: 60},
+	}
+	for i := range roles {
+		db.Create(&roles[i])
+	}
+
+	var bossRole models.Role
+	db.Where("name = ?", models.RoleBoss).First(&bossRole)
+
+	bossMember := models.Member{
+		CharacterName: "Boss Admin",
+		Discord:       "Boss#0001",
+		CitizenID:     "000000",
+		RoleID:        bossRole.ID,
+		JoinDate:      time.Now(),
+		Status:        "Active",
+		IsOnline:      true,
+		Salary:        0,
+		Contribution:  0,
+		Avatar:        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop",
+		Notes:         "Syndicate Boss Admin.",
+	}
+	db.Create(&bossMember)
+
+	hash, _ := bcrypt.GenerateFromPassword([]byte("admin123"), bcrypt.DefaultCost)
+	db.Create(&models.User{
+		Username:     "boss",
+		Email:        "boss@zeta.com",
+		PasswordHash: string(hash),
+		CitizenID:    "000000",
+		MemberID:     &bossMember.ID,
+		Status:       "Active",
+	})
+
+	db.Create(&models.GangVault{
+		ID:             1,
+		CurrentBalance: 0.0,
+	})
+
+	// Initial Notification
+	db.Create(&models.Notification{
+		Title:   "SYSTEM ONLINE",
+		Message: "GANG LEDGER Command Protocol initialized. All operations live.",
+		Type:    "success",
+		IsRead:  false,
+	})
+}

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GANG LEDGER | Paramilitary Command</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-bright": "#3a3939",
+                    "surface-container": "#201f1f",
+                    "inverse-surface": "#e5e2e1",
+                    "on-tertiary-container": "#3d3d3c",
+                    "inverse-on-surface": "#313030",
+                    "secondary-container": "#644d00",
+                    "tertiary": "#c8c6c5",
+                    "on-surface-variant": "#d1c5b2",
+                    "outline": "#9a8f7e",
+                    "surface-container-lowest": "#0e0e0e",
+                    "surface-container-high": "#2a2a2a",
+                    "on-primary-fixed-variant": "#5b4300",
+                    "on-secondary-container": "#e0bf6b",
+                    "secondary-fixed-dim": "#e4c36f",
+                    "surface-variant": "#353534",
+                    "on-primary-fixed": "#251a00",
+                    "surface-dim": "#131313",
+                    "primary-fixed": "#ffdf9d",
+                    "on-primary": "#3f2e00",
+                    "outline-variant": "#4e4637",
+                    "tertiary-container": "#a9a7a7",
+                    "primary-container": "#c8a24c",
+                    "on-error": "#690005",
+                    "secondary": "#e4c36f",
+                    "on-error-container": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#474746",
+                    "error": "#ffb4ab",
+                    "surface-tint": "#eac168",
+                    "background": "#131313",
+                    "on-tertiary": "#303030",
+                    "tertiary-fixed": "#e5e2e1",
+                    "error-container": "#93000a",
+                    "on-secondary-fixed": "#241a00",
+                    "surface-container-low": "#1c1b1b",
+                    "primary": "#eac168",
+                    "secondary-fixed": "#ffdf92",
+                    "on-secondary-fixed-variant": "#594400",
+                    "on-surface": "#e5e2e1",
+                    "surface-container-highest": "#353534",
+                    "on-background": "#e5e2e1",
+                    "on-secondary": "#3e2e00",
+                    "tertiary-fixed-dim": "#c8c6c5",
+                    "primary-fixed-dim": "#eac168",
+                    "inverse-primary": "#785a04",
+                    "surface": "#131313",
+                    "on-tertiary-fixed": "#1b1b1b",
+                    "on-primary-container": "#4e3900"
+            },
+            "fontFamily": {
+                    "title-lg": ["Kanit"],
+                    "headline-md": ["Kanit"],
+                    "body-lg": ["Kanit"],
+                    "stats-numeric": ["Kanit"],
+                    "display-lg": ["Kanit"],
+                    "headline-lg": ["Kanit"],
+                    "body-md": ["Kanit"],
+                    "label-caps": ["Kanit"]
+            },
+            "fontSize": {
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "500"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "stats-numeric": ["28px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #090909;
+            color: #e5e2e1;
+            font-family: 'Kanit', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: linear-gradient(135deg, #1d1d1d 0%, #141414 100%);
+            border: 1px solid #2a2a2a;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(200, 162, 76, 0.3);
+            box-shadow: 0 0 20px rgba(200, 162, 76, 0.05);
+        }
+        .premium-border {
+            border-top: 2px solid #c8a24c;
+        }
+        .gold-glow {
+            text-shadow: 0 0 8px rgba(234, 193, 104, 0.4);
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .animate-counter {
+            transition: all 2s cubic-bezier(0.1, 0, 0.1, 1);
+        }
+        .sidebar-item-active {
+            color: #eac168;
+            border-right: 2px solid #eac168;
+            background: rgba(234, 193, 104, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-surface-container-lowest">
+<!-- Sidebar Navigation -->
+<aside class="w-[240px] h-screen fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant/30 shadow-2xl flex flex-col py-6 px-4 z-50">
+<div class="flex items-center gap-3 mb-10 px-2">
+<div class="w-10 h-10 rounded bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary font-bold" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+<div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-primary tracking-tight leading-none">GANG LEDGER</h1>
+<p class="font-label-caps text-[10px] text-on-surface-variant tracking-[0.2em]">PARAMILITARY COMMAND</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1 overflow-y-auto scrollbar-hide">
+<!-- Navigation Items from JSON -->
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 sidebar-item-active group" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-label-caps text-label-caps">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-label-caps text-label-caps">Finance</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-caps text-label-caps">Inventory</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">warehouse</span>
+<span class="font-label-caps text-label-caps">Warehouse</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">directions_car</span>
+<span class="font-label-caps text-label-caps">Vehicles</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-caps text-label-caps">Members</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">business_center</span>
+<span class="font-label-caps text-label-caps">Businesses</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">domain</span>
+<span class="font-label-caps text-label-caps">Properties</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="font-label-caps text-label-caps">Activities</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">list_alt</span>
+<span class="font-label-caps text-label-caps">Logs</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">leaderboard</span>
+<span class="font-label-caps text-label-caps">Statistics</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded transition-all duration-300 text-on-surface-variant hover:text-primary hover:bg-primary/10 group" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-caps text-label-caps">Settings</span>
+</a>
+</nav>
+<div class="mt-6 pt-6 border-t border-outline-variant/20">
+<button class="w-full py-3 bg-primary text-on-primary font-label-caps text-label-caps font-bold rounded shadow-lg shadow-primary/20 hover:brightness-110 active:scale-[0.98] transition-all">
+                EXECUTE ORDER
+            </button>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<main class="ml-[240px] min-h-screen flex flex-col">
+<!-- Top App Bar -->
+<header class="fixed top-0 right-0 w-[calc(100%-240px)] h-16 z-40 bg-surface-container/80 backdrop-blur-xl border-b border-outline-variant/20 flex justify-between items-center px-8">
+<div class="flex items-center gap-6">
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+<input class="bg-surface-container-lowest border border-outline-variant/30 rounded-none h-10 pl-10 pr-4 text-xs font-label-caps tracking-widest focus:ring-1 focus:ring-primary focus:border-primary transition-all w-64" placeholder="QUERY LEDGER..." type="text"/>
+</div>
+<div class="flex items-center gap-6">
+<a class="font-label-caps text-label-caps text-primary font-bold" href="#">Live Feed</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Secure Comms</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4 border-r border-outline-variant/20 pr-6">
+<button class="text-on-surface-variant hover:text-primary transition-all relative">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-all">
+<span class="material-symbols-outlined">group</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-all">
+<span class="material-symbols-outlined">schedule</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-all relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-primary rounded-full"></span>
+</button>
+</div>
+<div class="flex items-center gap-3">
+<div class="text-right">
+<p class="font-label-caps text-[10px] text-on-surface-variant">COMMANDER</p>
+<p class="font-body-md font-bold text-on-surface">Boss</p>
+</div>
+<div class="w-10 h-10 rounded-full border border-primary/40 p-0.5">
+<img class="w-full h-full rounded-full object-cover" data-alt="A cinematic, high-contrast portrait of a powerful organization leader in a dark tailored suit, illuminated by dramatic gold rim lighting against a deep obsidian background. The visual style is sharp, prestigious, and authoritative, matching a dark paramilitary noir aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4Bn50yp7R5-Q4KY_YXEYc80fg35IJUud84_QVRnyl3KEfbuWEbiWEQid12uqTrFFL65G18FeOCWYTDcdmdMiesZ8C5IKG5ar5dn4rWQyoAzWwt5yp2odJl4AErUZy9y1LdqCNXh1s4e3UOXEF2t3VE7dz20yqjNpxYXdWriPRsse7WP4TF5-dGVOUm_Vy60U7TloeH2_Q9s3tghd30zG76y74yRGjfCYi3PgE3mkkP7JYb-NBzhIjYD4EspGViRhN2caXnR7aMBY"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Dashboard Canvas -->
+<div class="mt-16 p-8 space-y-8">
+<!-- Header Section -->
+<div class="flex justify-between items-end">
+<div>
+<h2 class="font-display-lg text-display-lg text-on-surface tracking-tight uppercase">Strategic Overview</h2>
+<p class="font-body-lg text-on-surface-variant max-w-2xl">Real-time intelligence and asset distribution across the syndicate's global operations.</p>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-2 border border-primary/30 text-primary font-label-caps text-label-caps hover:bg-primary/10 transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">download</span> EXPORT INTEL
+                    </button>
+<button class="px-6 py-2 bg-primary text-on-primary font-label-caps text-label-caps font-bold hover:brightness-110 transition-all">
+                        INITIATE MISSION
+                    </button>
+</div>
+</div>
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Balance Card -->
+<div class="glass-card premium-border p-6 flex flex-col justify-between">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary text-3xl">account_balance</span>
+<span class="font-label-caps text-[10px] text-primary/60 bg-primary/10 px-2 py-0.5 rounded">LIQUID ASSETS</span>
+</div>
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">TOTAL LEDGER BALANCE</p>
+<h3 class="font-stats-numeric text-stats-numeric text-primary gold-glow" id="total-balance">$12,450,000</h3>
+</div>
+<div class="mt-4 flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+<span class="font-label-caps text-[10px]">+4.2% FROM LAST CYCLE</span>
+</div>
+</div>
+<!-- Income/Expense Card -->
+<div class="glass-card p-6 flex flex-col justify-between">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary">payments</span>
+<div class="text-right">
+<p class="font-label-caps text-[10px] text-on-surface-variant">DAILY FLOW</p>
+</div>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-end">
+<div>
+<p class="font-label-caps text-[10px] text-on-surface-variant">DAILY INCOME</p>
+<p class="font-headline-md text-headline-md text-primary" id="daily-income">+$250,000</p>
+</div>
+<div class="w-16 h-8 bg-primary/10 flex items-end">
+<div class="w-1/4 h-1/2 bg-primary/40 mr-1"></div>
+<div class="w-1/4 h-3/4 bg-primary/60 mr-1"></div>
+<div class="w-1/4 h-1/3 bg-primary/40 mr-1"></div>
+<div class="w-1/4 h-full bg-primary"></div>
+</div>
+</div>
+<div class="h-px bg-outline-variant/20 w-full"></div>
+<div>
+<p class="font-label-caps text-[10px] text-on-surface-variant text-right">DAILY EXPENSES</p>
+<p class="font-headline-md text-headline-md text-on-surface text-right" id="daily-expense">-$85,000</p>
+</div>
+</div>
+</div>
+<!-- Personnel Card -->
+<div class="glass-card p-6 flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-4 -bottom-4 opacity-5 rotate-12">
+<span class="material-symbols-outlined text-[120px] text-primary" style="font-variation-settings: 'FILL' 1;">group</span>
+</div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<span class="material-symbols-outlined text-primary">shield</span>
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-caps text-[10px] text-primary">ACTIVE</span>
+</div>
+</div>
+<div class="relative z-10">
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">ONLINE OPERATIVES</p>
+<h3 class="font-stats-numeric text-stats-numeric text-on-surface">14 <span class="text-on-surface-variant text-headline-sm">/ 48</span></h3>
+<p class="font-body-md text-on-surface-variant mt-2">3 Squads in Field</p>
+</div>
+</div>
+<!-- Asset Card -->
+<div class="glass-card p-6 flex flex-col justify-between">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary">warehouse</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">CAPACITY</span>
+</div>
+<div>
+<div class="flex justify-between items-end mb-2">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">WAREHOUSE LOAD</p>
+<h3 class="font-stats-numeric text-stats-numeric text-on-surface">85%</h3>
+</div>
+<p class="font-body-md text-primary">Critical</p>
+</div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[85%]"></div>
+</div>
+</div>
+<div class="mt-4 grid grid-cols-2 gap-4">
+<div>
+<p class="font-label-caps text-[10px] text-on-surface-variant">VEHICLES</p>
+<p class="font-body-md font-bold text-on-surface">32 UNITS</p>
+</div>
+<div>
+<p class="font-label-caps text-[10px] text-on-surface-variant">WEAPONS</p>
+<p class="font-body-md font-bold text-on-surface">145 UNITS</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Middle Section: Charts & Feed -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Large Area Chart (placeholder with CSS/JS) -->
+<div class="lg:col-span-2 glass-card p-8">
+<div class="flex justify-between items-center mb-10">
+<div>
+<h4 class="font-headline-md text-headline-md text-on-surface">Financial Trajectory</h4>
+<p class="font-label-caps text-label-caps text-on-surface-variant">MONTHLY PERFORMANCE MATRIX</p>
+</div>
+<div class="flex gap-4">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">INCOME</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-on-surface-variant"></span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">EXPENSE</span>
+</div>
+</div>
+</div>
+<div class="h-[300px] w-full relative flex items-end justify-between px-2 group">
+<!-- Chart Grid Lines -->
+<div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
+<div class="border-t border-outline-variant/10 w-full h-px"></div>
+<div class="border-t border-outline-variant/10 w-full h-px"></div>
+<div class="border-t border-outline-variant/10 w-full h-px"></div>
+<div class="border-t border-outline-variant/10 w-full h-px"></div>
+<div class="border-t border-outline-variant/10 w-full h-px"></div>
+</div>
+<!-- Simplified Neon Wireframe SVG Chart -->
+<svg class="absolute inset-0 w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<defs>
+<lineargradient id="chartGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:rgba(200, 162, 76, 0.4);stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:rgba(200, 162, 76, 0);stop-opacity:1"></stop>
+</lineargradient>
+</defs>
+<!-- Income Line -->
+<path d="M0,80 Q10,70 20,75 T40,60 T60,65 T80,30 T100,20 L100,100 L0,100 Z" fill="url(#chartGrad)"></path>
+<path d="M0,80 Q10,70 20,75 T40,60 T60,65 T80,30 T100,20" fill="none" stroke="#c8a24c" stroke-width="0.5"></path>
+<!-- Expense Line -->
+<path d="M0,90 Q15,85 30,88 T50,80 T75,85 T100,75" fill="none" stroke="#666" stroke-dasharray="2" stroke-width="0.5"></path>
+</svg>
+<div class="font-label-caps text-[10px] text-on-surface-variant/40 mt-2 flex w-full justify-between pt-4">
+<span>JAN</span><span>FEB</span><span>MAR</span><span>APR</span><span>MAY</span><span>JUN</span><span>JUL</span>
+</div>
+</div>
+</div>
+<!-- Doughnut Chart / Categories -->
+<div class="glass-card p-8 flex flex-col h-full">
+<h4 class="font-headline-md text-headline-md text-on-surface mb-2">Inventory Mix</h4>
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-8">ASSET CATEGORIZATION</p>
+<div class="flex-1 flex flex-col justify-center items-center">
+<div class="relative w-48 h-48 mb-8">
+<!-- SVG Donut -->
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#1c1b1b" stroke-width="12"></circle>
+<!-- Weapons (55%) -->
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#c8a24c" stroke-dasharray="138 251" stroke-dashoffset="0" stroke-width="12"></circle>
+<!-- Illegal (30%) -->
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#5b4300" stroke-dasharray="75 251" stroke-dashoffset="-138" stroke-width="12"></circle>
+<!-- Medical (15%) -->
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#3d3d3c" stroke-dasharray="38 251" stroke-dashoffset="-213" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-stats-numeric text-stats-numeric text-on-surface">742</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">TOTAL ITEMS</span>
+</div>
+</div>
+<div class="w-full space-y-4">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-primary rounded-full"></span>
+<span class="font-body-md text-on-surface">Weapons</span>
+</div>
+<span class="font-body-md font-bold text-on-surface">408</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-secondary-container rounded-full"></span>
+<span class="font-body-md text-on-surface">Illegal Contraband</span>
+</div>
+<span class="font-body-md font-bold text-on-surface">222</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-on-tertiary-container rounded-full"></span>
+<span class="font-body-md text-on-surface">Medical Supplies</span>
+</div>
+<span class="font-body-md font-bold text-on-surface">112</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Feed & Quick Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-12">
+<!-- Activity Feed -->
+<div class="lg:col-span-2 glass-card overflow-hidden">
+<div class="px-8 py-6 border-b border-outline-variant/20 flex justify-between items-center">
+<h4 class="font-headline-md text-headline-md text-on-surface">Operational Logs</h4>
+<button class="text-primary font-label-caps text-label-caps flex items-center gap-1 hover:underline">
+                            VIEW ALL <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<div class="divide-y divide-outline-variant/10">
+<!-- Activity Item -->
+<div class="px-8 py-4 flex items-center gap-6 hover:bg-white/5 transition-colors group">
+<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">payments</span>
+</div>
+<div class="flex-1">
+<p class="font-body-md text-on-surface"><span class="font-bold">Deposit:</span> Business "Emerald Casino" payout settled.</p>
+<p class="font-label-caps text-[10px] text-on-surface-variant">2 MINUTES AGO • TRANSACTION ID: #44921</p>
+</div>
+<div class="text-right">
+<p class="font-body-md font-bold text-primary">+$142,500</p>
+<span class="font-label-caps text-[10px] text-primary/60 px-2 py-0.5 border border-primary/20 rounded">SECURED</span>
+</div>
+</div>
+<!-- Activity Item -->
+<div class="px-8 py-4 flex items-center gap-6 hover:bg-white/5 transition-colors group">
+<div class="w-12 h-12 rounded-full bg-on-surface-variant/10 flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">person_add</span>
+</div>
+<div class="flex-1">
+<p class="font-body-md text-on-surface"><span class="font-bold">Promotion:</span> Operative "Shadow" promoted to Captain.</p>
+<p class="font-label-caps text-[10px] text-on-surface-variant">45 MINUTES AGO • PERSONNEL RE-INDEX</p>
+</div>
+<div class="text-right">
+<span class="material-symbols-outlined text-primary">verified</span>
+</div>
+</div>
+<!-- Activity Item -->
+<div class="px-8 py-4 flex items-center gap-6 hover:bg-white/5 transition-colors group">
+<div class="w-12 h-12 rounded-full bg-error-container/20 flex items-center justify-center text-error">
+<span class="material-symbols-outlined">shopping_cart_checkout</span>
+</div>
+<div class="flex-1">
+<p class="font-body-md text-on-surface"><span class="font-bold">Withdrawal:</span> Bulk ammo purchase from Underground Hub.</p>
+<p class="font-label-caps text-[10px] text-on-surface-variant">2 HOURS AGO • PROCUREMENT</p>
+</div>
+<div class="text-right">
+<p class="font-body-md font-bold text-error">-$12,400</p>
+<span class="font-label-caps text-[10px] text-error/60 px-2 py-0.5 border border-error/20 rounded">OUTFLOW</span>
+</div>
+</div>
+<!-- Activity Item -->
+<div class="px-8 py-4 flex items-center gap-6 hover:bg-white/5 transition-colors group">
+<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">directions_car</span>
+</div>
+<div class="flex-1">
+<p class="font-body-md text-on-surface"><span class="font-bold">Fleet Update:</span> Armored SUV stored in North Warehouse.</p>
+<p class="font-label-caps text-[10px] text-on-surface-variant">5 HOURS AGO • ASSET STORAGE</p>
+</div>
+<div class="text-right">
+<span class="material-symbols-outlined text-primary">location_on</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bento Quick Actions -->
+<div class="grid grid-cols-2 gap-4">
+<button class="glass-card p-6 flex flex-col justify-center items-center gap-4 hover:scale-[1.02] active:scale-[0.98]">
+<span class="material-symbols-outlined text-primary text-4xl">add_card</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-center">FUND DEPOSIT</span>
+</button>
+<button class="glass-card p-6 flex flex-col justify-center items-center gap-4 hover:scale-[1.02] active:scale-[0.98]">
+<span class="material-symbols-outlined text-primary text-4xl">local_taxi</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-center">REQUEST EXTRACTION</span>
+</button>
+<button class="glass-card p-6 flex flex-col justify-center items-center gap-4 hover:scale-[1.02] active:scale-[0.98]">
+<span class="material-symbols-outlined text-primary text-4xl">shield_person</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-center">ASSIGN GUARDS</span>
+</button>
+<button class="glass-card p-6 flex flex-col justify-center items-center gap-4 hover:scale-[1.02] active:scale-[0.98]">
+<span class="material-symbols-outlined text-primary text-4xl">engineering</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-center">ARMORY REPAIR</span>
+</button>
+<button class="glass-card p-6 col-span-2 flex items-center justify-between gap-4 hover:scale-[1.02] active:scale-[0.98] premium-border">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary text-3xl">emergency</span>
+<div class="text-left">
+<p class="font-body-md font-bold text-on-surface">CODE RED SIGNAL</p>
+<p class="font-label-caps text-[10px] text-on-surface-variant">NOTIFY ALL ONLINE MEMBERS</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary animate-pulse">radio_button_checked</span>
+</button>
+</div>
+</div>
+</div>
+<!-- System Footer -->
+<footer class="mt-auto p-8 border-t border-outline-variant/10 flex justify-between items-center text-on-surface-variant">
+<div class="flex gap-8">
+<span class="font-label-caps text-[10px]">ENCRYPTION: AES-256 ACTIVE</span>
+<span class="font-label-caps text-[10px]">LATENCY: 12MS</span>
+<span class="font-label-caps text-[10px]">Uptime: 99.98%</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-label-caps text-[10px]">SYSTEM SECURE</span>
+</div>
+</footer>
+</main>
+<script>
+        // Simple counter animation logic
+        function animateValue(id, start, end, duration, prefix = '', suffix = '') {
+            const obj = document.getElementById(id);
+            if (!obj) return;
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                obj.innerHTML = prefix + value.toLocaleString() + suffix;
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Initialize counters on load
+        window.onload = () => {
+            animateValue('total-balance', 12000000, 12450000, 2500, '$');
+            animateValue('daily-income', 0, 250000, 2000, '+$');
+            animateValue('daily-expense', 0, 85000, 2000, '-$');
+        };
+
+        // Micro-interactions for chart responsiveness/hover
+        document.querySelector('.group')?.addEventListener('mousemove', (e) => {
+            // Logic for a tooltip or tracking line could go here for extra polish
+        });
+    </script>
+</body></html>

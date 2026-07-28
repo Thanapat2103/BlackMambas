@@ -1,0 +1,32 @@
+# Environment & Temp Files
+.env
+.env*.local
+*.log
+*.exe
+*.exe~
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Builds & Next.js
+.next/
+dist/
+out/
+build/
+
+# Database files
+backend/gang_ledger.db*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Cloudflared & local binaries
+cloudflared.exe
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
