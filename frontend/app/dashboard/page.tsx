@@ -43,6 +43,8 @@ ChartJS.register(
   Filler
 );
 
+import { getApiUrl, getWsUrl } from "@/lib/config";
+
 export default function DashboardPage() {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -50,7 +52,7 @@ export default function DashboardPage() {
   const fetchStats = async () => {
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch("http://localhost:8080/api/v1/dashboard", {
+      const res = await fetch(getApiUrl("/dashboard"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -68,7 +70,7 @@ export default function DashboardPage() {
     let ws: WebSocket | null = null;
     const connectWS = () => {
       try {
-        ws = new WebSocket("ws://localhost:8080/ws");
+        ws = new WebSocket(getWsUrl());
         ws.onmessage = () => {
           fetchStats();
         };

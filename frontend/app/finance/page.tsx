@@ -17,6 +17,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/components/Toast";
 import { isRoleAllowed } from "@/lib/auth";
 import ConfirmModal from "@/components/ConfirmModal";
+import { getApiUrl } from "@/lib/config";
 
 export default function FinancePage() {
   const { showToast } = useToast();
@@ -35,7 +36,7 @@ export default function FinancePage() {
   const fetchTransactions = async () => {
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch("http://localhost:8080/api/v1/finance", {
+      const res = await fetch(getApiUrl("/finance"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -54,7 +55,7 @@ export default function FinancePage() {
   const handleApproveTx = async (id: number) => {
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch(`http://localhost:8080/api/v1/finance/${id}/approve`, {
+      const res = await fetch(getApiUrl(`/finance/${id}/approve`), {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -73,7 +74,7 @@ export default function FinancePage() {
   const handleRejectTx = async (id: number) => {
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch(`http://localhost:8080/api/v1/finance/${id}/reject`, {
+      const res = await fetch(getApiUrl(`/finance/${id}/reject`), {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -102,7 +103,7 @@ export default function FinancePage() {
     if (!deleteConfirm.id) return;
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch(`http://localhost:8080/api/v1/finance/${deleteConfirm.id}`, {
+      const res = await fetch(getApiUrl(`/finance/${deleteConfirm.id}`), {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -124,7 +125,7 @@ export default function FinancePage() {
 
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch("http://localhost:8080/api/v1/finance", {
+      const res = await fetch(getApiUrl("/finance"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { User, Shield, Disc as Discord, KeyRound, Save, CheckCircle2, Mail, Camera, FileText, Phone } from "lucide-react";
 import { motion } from "framer-motion";
 import { useToast } from "@/components/Toast";
+import { getApiUrl } from "@/lib/config";
 
 export default function SettingsPage() {
   const { showToast } = useToast();
@@ -34,7 +35,7 @@ export default function SettingsPage() {
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("gang_token") || "" : "";
       if (!token) return;
-      const res = await fetch("http://localhost:8080/api/v1/auth/me", {
+      const res = await fetch(getApiUrl("/auth/me"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -63,7 +64,7 @@ export default function SettingsPage() {
     setLoading(true);
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("gang_token") || "" : "";
-      const res = await fetch("http://localhost:8080/api/v1/auth/me", {
+      const res = await fetch(getApiUrl("/auth/me"), {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

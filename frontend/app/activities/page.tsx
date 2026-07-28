@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Activity, Clock, User, ShieldAlert } from "lucide-react";
 import { motion } from "framer-motion";
 import { isRoleAllowed } from "@/lib/auth";
+import { getApiUrl } from "@/lib/config";
 
 export default function ActivitiesPage() {
   const [mounted, setMounted] = useState(false);
@@ -17,7 +18,7 @@ export default function ActivitiesPage() {
     const fetchActivities = async () => {
       try {
         const token = localStorage.getItem("gang_token") || "";
-        const res = await fetch("http://localhost:8080/api/v1/activities", {
+        const res = await fetch(getApiUrl("/activities"), {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();

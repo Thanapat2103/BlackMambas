@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Search, X, Users, Wallet, Package, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getApiUrl } from "@/lib/config";
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -37,7 +38,7 @@ export default function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModal
       return;
     }
     const timer = setTimeout(() => {
-      fetch(`http://localhost:8080/api/v1/search?q=${encodeURIComponent(query)}`, {
+      fetch(getApiUrl(`/search?q=${encodeURIComponent(query)}`), {
         headers: { Authorization: `Bearer ${localStorage.getItem("gang_token") || ""}` },
       })
         .then((res) => res.json())

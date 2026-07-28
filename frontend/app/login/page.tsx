@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ShieldAlert, Lock, User, Mail, Disc as Discord, ArrowRight, CheckSquare, Square, KeyRound } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
+import { getApiUrl } from "@/lib/config";
+
 export default function LoginPage() {
   const router = useRouter();
   const [tab, setTab] = useState<"login" | "register" | "forgot">("login");
@@ -26,7 +28,7 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:8080/api/v1/auth/login", {
+      const res = await fetch(getApiUrl("/auth/login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
@@ -52,7 +54,7 @@ export default function LoginPage() {
     setSuccessMsg("");
 
     try {
-      const res = await fetch("http://localhost:8080/api/v1/auth/register", {
+      const res = await fetch(getApiUrl("/auth/register"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

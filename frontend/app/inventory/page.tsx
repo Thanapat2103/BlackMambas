@@ -18,6 +18,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/components/Toast";
 import { isRoleAllowed } from "@/lib/auth";
 import ConfirmModal from "@/components/ConfirmModal";
+import { getApiUrl } from "@/lib/config";
 
 const categories = [
   { label: "ทั้งหมด", val: "ALL" },
@@ -78,7 +79,7 @@ export default function InventoryPage() {
   const fetchItems = async () => {
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch("http://localhost:8080/api/v1/inventory", {
+      const res = await fetch(getApiUrl("/inventory"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -99,7 +100,7 @@ export default function InventoryPage() {
     e.preventDefault();
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch("http://localhost:8080/api/v1/inventory", {
+      const res = await fetch(getApiUrl("/inventory"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -144,7 +145,7 @@ export default function InventoryPage() {
     if (!transferItem) return;
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch(`http://localhost:8080/api/v1/inventory/${transferItem.id}`, {
+      const res = await fetch(getApiUrl(`/inventory/${transferItem.id}`), {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -188,7 +189,7 @@ export default function InventoryPage() {
     if (!editItem) return;
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch(`http://localhost:8080/api/v1/inventory/${editItem.id}`, {
+      const res = await fetch(getApiUrl(`/inventory/${editItem.id}`), {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -234,7 +235,7 @@ export default function InventoryPage() {
     if (!deleteConfirm.id) return;
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch(`http://localhost:8080/api/v1/inventory/${deleteConfirm.id}`, {
+      const res = await fetch(getApiUrl(`/inventory/${deleteConfirm.id}`), {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });

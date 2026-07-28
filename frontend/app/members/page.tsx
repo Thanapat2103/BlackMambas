@@ -15,12 +15,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/components/Toast";
 import { isRoleAllowed } from "@/lib/auth";
 import ConfirmModal from "@/components/ConfirmModal";
+import { getApiUrl, getWsUrl } from "@/lib/config";
 
 export default function MembersPage() {
   const { showToast } = useToast();
   const [members, setMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [filterRole, setFilterRole] = useState("All");
   const [showAddModal, setShowAddModal] = useState(false);
 
   // Delete Confirm Modal State
@@ -41,7 +43,7 @@ export default function MembersPage() {
   const fetchMembers = async () => {
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch("http://localhost:8080/api/v1/members", {
+      const res = await fetch(getApiUrl("/members"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -56,7 +58,7 @@ export default function MembersPage() {
   const fetchRoles = async () => {
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch("http://localhost:8080/api/v1/roles", {
+      const res = await fetch(getApiUrl("/roles"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -70,7 +72,7 @@ export default function MembersPage() {
     fetchMembers();
     fetchRoles();
 
-    const ws = new WebSocket("ws://localhost:8080/ws");
+    const ws = new WebSocket(getWsUrl());
     ws.onmessage = (event) => {
       try {
         const msg = JSON.parse(event.data);
@@ -90,7 +92,7 @@ export default function MembersPage() {
   const handleRoleChange = async (memberID: number, roleID: number, memberName: string) => {
     try {
       const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch(`http://localhost:8080/api/v1/members/${memberID}/role`, {
+      const res = await fetch(getApiUrl(`/members/${memberID}/role`), {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -111,7 +113,7 @@ export default function MembersPage() {
 
   const handlePromote = async (id: number, memberName: string) => {
     const token = localStorage.getItem("gang_token") || "";
-    const res = await fetch(`http://localhost:8080/api/v1/members/${id}/promote`, {
+    const res = await fetch(getApiUrl(`/members/${id}/promote`), {
       method: "PUT",
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -125,7 +127,7 @@ export default function MembersPage() {
 
   const handleDemote = async (id: number, memberName: string) => {
     const token = localStorage.getItem("gang_token") || "";
-    const res = await fetch(`http://localhost:8080/api/v1/members/${id}/demote`, {
+    const res = await fetch(getApiUrl(`/members/${id}/demote`), {
       method: "PUT",
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -144,7 +146,7 @@ export default function MembersPage() {
   const executeDeleteMember = async () => {
     if (!deleteConfirm.id) return;
     const token = localStorage.getItem("gang_token") || "";
-    const res = await fetch(`http://localhost:8080/api/v1/members/${deleteConfirm.id}`, {
+    const res = await fetch(getApiUrl(`/members/${deleteConfirm.id}`), {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -159,7 +161,7 @@ export default function MembersPage() {
   const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = localStorage.getItem("gang_token") || "";
-    const res = await fetch("http://localhost:8080/api/v1/members", {
+    const res = await fetch(getApiUrl("/members"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

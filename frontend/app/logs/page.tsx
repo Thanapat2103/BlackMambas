@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { FileText, Search, Download, Filter, FileSpreadsheet } from "lucide-react";
 import { motion } from "framer-motion";
 import { isRoleAllowed } from "@/lib/auth";
+import { getApiUrl } from "@/lib/config";
 
 export default function LogsPage() {
   const [mounted, setMounted] = useState(false);
@@ -23,7 +24,7 @@ export default function LogsPage() {
     const fetchLogs = async () => {
       try {
         const token = localStorage.getItem("gang_token") || "";
-        const res = await fetch("http://localhost:8080/api/v1/logs", {
+        const res = await fetch(getApiUrl("/logs"), {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();

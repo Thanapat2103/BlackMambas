@@ -30,6 +30,8 @@ ChartJS.register(
   Filler
 );
 
+import { getApiUrl } from "@/lib/config";
+
 export default function StatisticsPage() {
   const [stats, setStats] = React.useState<any>(null);
 
@@ -37,7 +39,7 @@ export default function StatisticsPage() {
     const fetchStats = async () => {
       try {
         const token = localStorage.getItem("gang_token") || "";
-        const res = await fetch("http://localhost:8080/api/v1/dashboard", {
+        const res = await fetch(getApiUrl("/dashboard"), {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();

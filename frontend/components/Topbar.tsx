@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getUserRole } from "@/lib/auth";
+import { getApiUrl, getWsUrl } from "@/lib/config";
 
 interface TopbarProps {
   onOpenSearch: () => void;
@@ -81,7 +82,7 @@ export default function Topbar({ onOpenSearch }: TopbarProps) {
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("gang_token") || "" : "";
       if (!token) return;
-      const res = await fetch("http://localhost:8080/api/v1/auth/me", {
+      const res = await fetch(getApiUrl("/auth/me"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -96,7 +97,7 @@ export default function Topbar({ onOpenSearch }: TopbarProps) {
   const fetchStats = async () => {
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("gang_token") || "" : "";
-      const res = await fetch("http://localhost:8080/api/v1/dashboard", {
+      const res = await fetch(getApiUrl("/dashboard"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -110,7 +111,7 @@ export default function Topbar({ onOpenSearch }: TopbarProps) {
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("gang_token") || "" : "";
       if (!token) return;
-      const res = await fetch("http://localhost:8080/api/v1/activities", {
+      const res = await fetch(getApiUrl("/activities"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -158,7 +159,7 @@ export default function Topbar({ onOpenSearch }: TopbarProps) {
     let ws: WebSocket | null = null;
     const connectWS = () => {
       try {
-        ws = new WebSocket("ws://localhost:8080/ws");
+        ws = new WebSocket(getWsUrl());
         ws.onmessage = () => {
           fetchStats();
           fetchNotifications();

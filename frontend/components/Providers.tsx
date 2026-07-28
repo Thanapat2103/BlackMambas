@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "./Toast";
+import { getWsUrl } from "@/lib/config";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -21,7 +22,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     let ws: WebSocket | null = null;
     const connectWS = () => {
       try {
-        ws = new WebSocket("ws://localhost:8080/ws");
+        ws = new WebSocket(getWsUrl());
         ws.onmessage = (event) => {
           try {
             const data = JSON.parse(event.data);
