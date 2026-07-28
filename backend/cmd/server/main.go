@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"strings"
 	"time"
 
 	"gang-ledger-backend/config"
@@ -14,14 +15,28 @@ import (
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
 	"github.com/glebarez/sqlite"
+	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
 
 func main() {
 	cfg := config.LoadConfig()
 
-	// Initialize GORM Database with busy timeout
-	db, err := gorm.Open(sqlite.Open(cfg.DBSource+"?_busy_timeout=10000"), &gorm.Config{})
+	var db *gorm.DB
+	var err error
+
+	if cfg.DBDriver == "postgres" || strings.HasPrefix(cfg.DBSource, "postgres://") || strings.HasPrefix(cfg.DBSource, "postgresql://") {
+		log.Println("[GANG LEDGER] Connecting to PostgreSQL Cloud Database...")
+		db, err = gorm.Open(postgres.Open(cfg.DBSource), &gorm.Config{})
+	} else {
+		log.Println("[GANG LEDGER] Connecting to SQLite Database...")
+		dbSource := cfg.DBSource
+		if !strings.Contains(dbSource, "?") {
+			dbSource += "?_busy_timeout=10000"
+		}
+		db, err = gorm.Open(sqlite.Open(dbSource), &gorm.Config{})
+	}
+
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
