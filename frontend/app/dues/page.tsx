@@ -19,7 +19,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/components/Toast";
 import { isRoleAllowed } from "@/lib/auth";
 import ConfirmModal from "@/components/ConfirmModal";
-import { getApiUrl } from "@/lib/config";
+import { getApiUrl, getWsUrl } from "@/lib/config";
 
 export default function WeeklyDuesPage() {
   const { showToast } = useToast();
@@ -51,6 +51,22 @@ export default function WeeklyDuesPage() {
 
   useEffect(() => {
     fetchDues();
+
+    const ws = new WebSocket(getWsUrl());
+    ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data);
+        if (msg.event === "DUES_UPDATE" || msg.event === "DASHBOARD_UPDATE" || msg.event === "MONEY_UPDATE") {
+          fetchDues();
+        }
+      } catch (err) {
+        console.error("WS parse error:", err);
+      }
+    };
+
+    return () => {
+      ws.close();
+    };
   }, []);
 
   const handleToggleStatus = async (memberID: number, newStatus: "Paid" | "Unpaid", memberName: string) => {
