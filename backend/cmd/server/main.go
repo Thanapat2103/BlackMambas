@@ -160,6 +160,17 @@ func main() {
 }
 
 func seedDatabase(db *gorm.DB) {
+	// Clean purge test/sample data
+	db.Exec("DELETE FROM money_transactions")
+	db.Exec("DELETE FROM inventory_items")
+	db.Exec("DELETE FROM inventory_logs")
+	db.Exec("DELETE FROM activity_logs")
+	db.Exec("DELETE FROM weekly_dues")
+	db.Exec("DELETE FROM notifications")
+	db.Exec("DELETE FROM login_logs")
+	db.Exec("DELETE FROM members WHERE citizen_id != '000000'")
+	db.Exec("DELETE FROM users WHERE username != 'boss'")
+
 	var roleCount int64
 	db.Model(&models.Role{}).Count(&roleCount)
 	if roleCount == 0 {
@@ -214,6 +225,8 @@ func seedDatabase(db *gorm.DB) {
 			ID:             1,
 			CurrentBalance: 0.0,
 		})
+	} else {
+		db.Model(&models.GangVault{}).Where("id = 1").Update("current_balance", 0.0)
 	}
 
 	// Initial Notification
