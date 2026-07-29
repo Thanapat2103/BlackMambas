@@ -271,3 +271,19 @@ type GangVault struct {
 	CurrentBalance float64   `gorm:"default:0" json:"current_balance"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }
+
+type WeeklyDues struct {
+	ID         uint           `gorm:"primaryKey" json:"id"`
+	MemberID   uint           `json:"member_id"`
+	Member     Member         `gorm:"foreignKey:MemberID" json:"member"`
+	Year       int            `json:"year"`
+	WeekNumber int            `json:"week_number"`
+	Amount     float64        `gorm:"default:30000" json:"amount"`
+	Status     string         `gorm:"default:'Unpaid'" json:"status"` // Paid, Unpaid
+	ProofImage string         `json:"proof_image"`
+	PaidAt     *time.Time     `json:"paid_at"`
+	Note       string         `json:"note"`
+	CreatedAt  time.Time      `json:"created_at"`
+	UpdatedAt  time.Time      `json:"updated_at"`
+	DeletedAt  gorm.DeletedAt `gorm:"index" json:"-"`
+}

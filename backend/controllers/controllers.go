@@ -1045,3 +1045,223 @@ func (ctl *Controller) UpdateSettings(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Settings updated successfully"})
 }
+
+// ----------------------------------------------------
+// WEEKLY DUES CONTROLLER ($30,000 / week)
+// ----------------------------------------------------
+
+func getCurrentYearAndWeek() (int, int) {
+	year, week := time.Now().ISOWeek()
+	return year, week
+}
+
+func (ctl *Controller) GetWeeklyDues(c *gin.Context) {
+	year, week := getCurrentYearAndWeek()
+
+	var members []models.Member
+	ctl.DB.Preload("Role").Where("deleted_at IS NULL").Find(&members)
+
+	var existingDues []models.WeeklyDues
+	ctl.DB.Where("year = ? AND week_number = ?", year, week).Find(&existingDues)
+
+	duesMap := make(map[uint]models.WeeklyDues)
+	for _, d := range existingDues {
+		duesMap[d.MemberID] = d
+	}
+
+	type MemberDuesStatus struct {
+		MemberID      uint        `json:"member_id"`
+		CharacterName string      `json:"character_name"`
+		Role          models.Role `json:"role"`
+		Avatar        string      `json:"avatar"`
+		CitizenID     string      `json:"citizen_id"`
+		Status        string      `json:"status"` // Paid, Unpaid
+		Amount        float64     `json:"amount"`
+		ProofImage    string      `json:"proof_image"`
+		PaidAt        *time.Time  `json:"paid_at"`
+		DuesID        uint        `json:"dues_id"`
+	}
+
+	var list []MemberDuesStatus
+	paidCount := 0
+	unpaidCount := 0
+	totalCollected := 0.0
+
+	for _, m := range members {
+		d, exists := duesMap[m.ID]
+		status := "Unpaid"
+		amount := 30000.0
+		var proofImage string
+		var paidAt *time.Time
+		var duesID uint
+
+		if exists {
+			status = d.Status
+			amount = d.Amount
+			proofImage = d.ProofImage
+			paidAt = d.PaidAt
+			duesID = d.ID
+		}
+
+		if status == "Paid" {
+			paidCount++
+			totalCollected += amount
+		} else {
+			unpaidCount++
+		}
+
+		list = append(list, MemberDuesStatus{
+			MemberID:      m.ID,
+			CharacterName: m.CharacterName,
+			Role:          m.Role,
+			Avatar:        m.Avatar,
+			CitizenID:     m.CitizenID,
+			Status:        status,
+			Amount:        amount,
+			ProofImage:    proofImage,
+			PaidAt:        paidAt,
+			DuesID:        duesID,
+		})
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"year":            year,
+		"week_number":     week,
+		"required_amount": 30000,
+		"total_members":   len(members),
+		"paid_count":      paidCount,
+		"unpaid_count":    unpaidCount,
+		"total_collected": totalCollected,
+		"dues_list":       list,
+	})
+}
+
+type PayDuesInput struct {
+	MemberID   uint    `json:"member_id" binding:"required"`
+	Amount     float64 `json:"amount"`
+	ProofImage string  `json:"proof_image"`
+	Note       string  `json:"note"`
+}
+
+func (ctl *Controller) PayWeeklyDues(c *gin.Context) {
+	var input PayDuesInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	year, week := getCurrentYearAndWeek()
+	amount := input.Amount
+	if amount <= 0 {
+		amount = 30000
+	}
+
+	var dues models.WeeklyDues
+	err := ctl.DB.Where("member_id = ? AND year = ? AND week_number = ?", input.MemberID, year, week).First(&dues).Error
+
+	now := time.Now()
+	if err != nil {
+		// Create new dues record
+		dues = models.WeeklyDues{
+			MemberID:   input.MemberID,
+			Year:       year,
+			WeekNumber: week,
+			Amount:     amount,
+			Status:     "Paid",
+			ProofImage: input.ProofImage,
+			PaidAt:     &now,
+			Note:       input.Note,
+		}
+		ctl.DB.Create(&dues)
+	} else {
+		// Update existing
+		dues.Status = "Paid"
+		dues.Amount = amount
+		dues.ProofImage = input.ProofImage
+		dues.PaidAt = &now
+		dues.Note = input.Note
+		ctl.DB.Save(&dues)
+	}
+
+	// Also record transaction into Vault as Deposit
+	var member models.Member
+	ctl.DB.First(&member, input.MemberID)
+
+	tx := models.MoneyTransaction{
+		Type:         "Deposit",
+		Amount:       amount,
+		Category:     "ส่งเงินประจำสัปดาห์ ($30,000)",
+		SenderName:   member.CharacterName,
+		MemberID:     member.ID,
+		Status:       "Approved",
+		ApproverName: "ระบบอัตโนมัติ",
+		ProofImage:   input.ProofImage,
+		Note:         fmt.Sprintf("ค่าต๋งประจำสัปดาห์ที่ %d/ปี %d", week, year),
+		BalanceAfter: 0,
+	}
+	ctl.DB.Create(&tx)
+
+	// Update Vault
+	var vault models.GangVault
+	if err := ctl.DB.First(&vault, 1).Error; err == nil {
+		vault.CurrentBalance += amount
+		ctl.DB.Save(&vault)
+		tx.BalanceAfter = vault.CurrentBalance
+		ctl.DB.Save(&tx)
+	}
+
+	ctl.Hub.Broadcast("DUES_UPDATE", dues)
+	ctl.Hub.Broadcast("DASHBOARD_UPDATE", gin.H{"type": "refresh"})
+	c.JSON(http.StatusOK, dues)
+}
+
+func (ctl *Controller) ToggleWeeklyDues(c *gin.Context) {
+	var input struct {
+		MemberID uint   `json:"member_id" binding:"required"`
+		Status   string `json:"status" binding:"required"` // Paid or Unpaid
+	}
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	year, week := getCurrentYearAndWeek()
+	var dues models.WeeklyDues
+	err := ctl.DB.Where("member_id = ? AND year = ? AND week_number = ?", input.MemberID, year, week).First(&dues).Error
+
+	now := time.Now()
+	if err != nil {
+		dues = models.WeeklyDues{
+			MemberID:   input.MemberID,
+			Year:       year,
+			WeekNumber: week,
+			Amount:     30000,
+			Status:     input.Status,
+		}
+		if input.Status == "Paid" {
+			dues.PaidAt = &now
+		}
+		ctl.DB.Create(&dues)
+	} else {
+		dues.Status = input.Status
+		if input.Status == "Paid" {
+			dues.PaidAt = &now
+		} else {
+			dues.PaidAt = nil
+		}
+		ctl.DB.Save(&dues)
+	}
+
+	ctl.Hub.Broadcast("DUES_UPDATE", dues)
+	ctl.Hub.Broadcast("DASHBOARD_UPDATE", gin.H{"type": "refresh"})
+	c.JSON(http.StatusOK, dues)
+}
+
+func (ctl *Controller) ResetWeeklyDues(c *gin.Context) {
+	year, week := getCurrentYearAndWeek()
+	ctl.DB.Unscoped().Where("year = ? AND week_number = ?", year, week).Delete(&models.WeeklyDues{})
+
+	ctl.Hub.Broadcast("DUES_UPDATE", gin.H{"event": "reset"})
+	ctl.Hub.Broadcast("DASHBOARD_UPDATE", gin.H{"type": "refresh"})
+	c.JSON(http.StatusOK, gin.H{"message": "เริ่มสัปดาห์ใหม่เรียบร้อยแล้ว ทุกคนต้องส่งเงินสัปดาห์นี้"})
+}

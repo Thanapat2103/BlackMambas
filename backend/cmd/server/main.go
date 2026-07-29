@@ -61,6 +61,7 @@ func main() {
 		&models.Notification{},
 		&models.LoginLog{},
 		&models.GangVault{},
+		&models.WeeklyDues{},
 	)
 	if err != nil {
 		log.Fatalf("AutoMigrate failed: %v", err)
@@ -140,6 +141,12 @@ func main() {
 			protected.GET("/warehouses", ctl.GetWarehouses)
 			protected.GET("/activities", ctl.GetActivities)
 			protected.GET("/logs", middleware.RequireRole("Boss", "Miniboss"), ctl.GetLogs)
+
+			// Weekly Dues ($30,000 / week)
+			protected.GET("/dues", ctl.GetWeeklyDues)
+			protected.POST("/dues/pay", ctl.PayWeeklyDues)
+			protected.POST("/dues/toggle", middleware.RequireRole("Boss", "Miniboss"), ctl.ToggleWeeklyDues)
+			protected.POST("/dues/reset", middleware.RequireRole("Boss"), ctl.ResetWeeklyDues)
 
 			// Global Search & Settings
 			protected.GET("/search", ctl.GlobalSearch)

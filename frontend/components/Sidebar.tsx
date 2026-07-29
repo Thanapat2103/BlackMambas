@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Wallet,
+  CalendarCheck,
   Package,
   Users,
   Activity,
@@ -27,6 +28,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { name: "แดชบอร์ด", href: "/dashboard", icon: LayoutDashboard },
+  { name: "ส่งเงินประจำสัปดาห์ ($30K)", href: "/dues", icon: CalendarCheck },
   { name: "ระบบการเงิน", href: "/finance", icon: Wallet },
   { name: "คลังสินค้า & อาวุธ", href: "/inventory", icon: Package },
   { name: "จัดการสมาชิก", href: "/members", icon: Users },
