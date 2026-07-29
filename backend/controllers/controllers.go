@@ -595,13 +595,26 @@ func (ctl *Controller) CreateTransaction(c *gin.Context) {
 		return
 	}
 
+	// Resolve logged in member from JWT
+	userIDVal, exists := c.Get("userID")
+	var loggedInUser models.User
+	if exists {
+		ctl.DB.Preload("Member").First(&loggedInUser, userIDVal)
+	}
+
 	senderName := "สมาชิกแก๊ง"
 	var member models.Member
-	if input.MemberID > 0 {
+	if loggedInUser.MemberID != nil && *loggedInUser.MemberID > 0 {
+		member = *loggedInUser.Member
+		senderName = member.CharacterName
+	} else if input.MemberID > 0 {
 		ctl.DB.First(&member, input.MemberID)
 		if member.CharacterName != "" {
 			senderName = member.CharacterName
 		}
+	} else if loggedInUser.Username != "" {
+		senderName = loggedInUser.Username
+		ctl.DB.Where("character_name = ?", loggedInUser.Username).First(&member)
 	}
 
 	tx := models.MoneyTransaction{
@@ -1132,6 +1145,16 @@ func (ctl *Controller) GetWeeklyDues(c *gin.Context) {
 			proofImage = d.ProofImage
 			paidAt = d.PaidAt
 			duesID = d.ID
+		} else {
+			// Fallback: Check if an approved deposit >= 30,000 exists for this member
+			var approvedTx models.MoneyTransaction
+			errTx := ctl.DB.Where("status = ? AND type = ? AND (member_id = ? OR sender_name = ?) AND amount >= 30000", "Approved", "Deposit", m.ID, m.CharacterName).Order("created_at desc").First(&approvedTx).Error
+			if errTx == nil {
+				status = "Paid"
+				amount = approvedTx.Amount
+				proofImage = approvedTx.ProofImage
+				paidAt = &approvedTx.CreatedAt
+			}
 		}
 
 		if status == "Paid" {
