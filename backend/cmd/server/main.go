@@ -155,51 +155,59 @@ func main() {
 func seedDatabase(db *gorm.DB) {
 	var roleCount int64
 	db.Model(&models.Role{}).Count(&roleCount)
-	if roleCount > 0 {
-		return
+	if roleCount == 0 {
+		roles := []models.Role{
+			{Name: models.RoleBoss, BadgeColor: "#C8A24C", Level: 100},
+			{Name: models.RoleMiniboss, BadgeColor: "#E3C26E", Level: 80},
+			{Name: models.RoleLeader, BadgeColor: "#9B59B6", Level: 60},
+		}
+		for i := range roles {
+			db.Create(&roles[i])
+		}
 	}
 
-	roles := []models.Role{
-		{Name: models.RoleBoss, BadgeColor: "#C8A24C", Level: 100},
-		{Name: models.RoleMiniboss, BadgeColor: "#E3C26E", Level: 80},
-		{Name: models.RoleLeader, BadgeColor: "#9B59B6", Level: 60},
+	var bossUser models.User
+	if err := db.Where("username = ?", "boss").First(&bossUser).Error; err != nil {
+		var bossRole models.Role
+		db.Where("name = ?", models.RoleBoss).First(&bossRole)
+
+		var bossMember models.Member
+		if err := db.Where("citizen_id = ?", "000000").First(&bossMember).Error; err != nil {
+			bossMember = models.Member{
+				CharacterName: "Boss Admin",
+				Discord:       "Boss#0001",
+				CitizenID:     "000000",
+				RoleID:        bossRole.ID,
+				JoinDate:      time.Now(),
+				Status:        "Active",
+				IsOnline:      true,
+				Salary:        0,
+				Contribution:  0,
+				Avatar:        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop",
+				Notes:         "Syndicate Boss Admin.",
+			}
+			db.Create(&bossMember)
+		}
+
+		hash, _ := bcrypt.GenerateFromPassword([]byte("admin123"), bcrypt.DefaultCost)
+		db.Create(&models.User{
+			Username:     "boss",
+			Email:        "boss@zeta.com",
+			PasswordHash: string(hash),
+			CitizenID:    "000000",
+			MemberID:     &bossMember.ID,
+			Status:       "Active",
+		})
 	}
-	for i := range roles {
-		db.Create(&roles[i])
+
+	var vaultCount int64
+	db.Model(&models.GangVault{}).Count(&vaultCount)
+	if vaultCount == 0 {
+		db.Create(&models.GangVault{
+			ID:             1,
+			CurrentBalance: 0.0,
+		})
 	}
-
-	var bossRole models.Role
-	db.Where("name = ?", models.RoleBoss).First(&bossRole)
-
-	bossMember := models.Member{
-		CharacterName: "Boss Admin",
-		Discord:       "Boss#0001",
-		CitizenID:     "000000",
-		RoleID:        bossRole.ID,
-		JoinDate:      time.Now(),
-		Status:        "Active",
-		IsOnline:      true,
-		Salary:        0,
-		Contribution:  0,
-		Avatar:        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop",
-		Notes:         "Syndicate Boss Admin.",
-	}
-	db.Create(&bossMember)
-
-	hash, _ := bcrypt.GenerateFromPassword([]byte("admin123"), bcrypt.DefaultCost)
-	db.Create(&models.User{
-		Username:     "boss",
-		Email:        "boss@zeta.com",
-		PasswordHash: string(hash),
-		CitizenID:    "000000",
-		MemberID:     &bossMember.ID,
-		Status:       "Active",
-	})
-
-	db.Create(&models.GangVault{
-		ID:             1,
-		CurrentBalance: 0.0,
-	})
 
 	// Initial Notification
 	db.Create(&models.Notification{
