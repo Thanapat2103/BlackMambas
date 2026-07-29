@@ -6,15 +6,14 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  DollarSign,
   Users,
   Search,
   RotateCcw,
   Image as ImageIcon,
   ExternalLink,
   Wallet,
-  ShieldCheck,
-  AlertCircle
+  Info,
+  ShieldCheck
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/components/Toast";
@@ -28,16 +27,6 @@ export default function WeeklyDuesPage() {
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<"ALL" | "Paid" | "Unpaid">("ALL");
   const [searchTerm, setSearchTerm] = useState("");
-
-  // Pay Dues Modal
-  const [payModal, setPayModal] = useState<{ isOpen: boolean; memberID: number | null; memberName: string }>({
-    isOpen: false,
-    memberID: null,
-    memberName: "",
-  });
-  const [payAmount, setPayAmount] = useState(30000);
-  const [proofImage, setProofImage] = useState("");
-  const [payNote, setPayNote] = useState("");
 
   // Slip Fullview Modal
   const [selectedSlip, setSelectedSlip] = useState<{ isOpen: boolean; url: string; title: string } | null>(null);
@@ -63,44 +52,6 @@ export default function WeeklyDuesPage() {
   useEffect(() => {
     fetchDues();
   }, []);
-
-  const handlePayDuesSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!payModal.memberID) return;
-
-    try {
-      const token = localStorage.getItem("gang_token") || "";
-      const res = await fetch(getApiUrl("/dues/pay"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          member_id: payModal.memberID,
-          amount: Number(payAmount) || 30000,
-          proof_image: proofImage,
-          note: payNote,
-        }),
-      });
-
-      if (res.ok) {
-        setPayModal({ isOpen: false, memberID: null, memberName: "" });
-        setProofImage("");
-        setPayNote("");
-        fetchDues();
-        showToast(
-          "success",
-          "บันทึกการส่งเงินสำเร็จ",
-          `บันทึกการส่งเงินประจำสัปดาห์ $${Number(payAmount).toLocaleString()} ของ ${payModal.memberName} เรียบร้อยแล้ว`
-        );
-      } else {
-        showToast("danger", "เกิดข้อผิดพลาด", "ไม่สามารถบันทึกการส่งเงินได้");
-      }
-    } catch (err) {
-      showToast("danger", "เกิดข้อผิดพลาด", "โปรดตรวจสอบการเชื่อมต่อเซิร์ฟเวอร์");
-    }
-  };
 
   const handleToggleStatus = async (memberID: number, newStatus: "Paid" | "Unpaid", memberName: string) => {
     try {
@@ -163,7 +114,7 @@ export default function WeeklyDuesPage() {
   });
 
   return (
-    <div className="space-[#141414] space-y-6">
+    <div className="space-y-6">
       {/* Header Banner */}
       <div className="glass-card border border-[#C8A24C]/40 p-6 rounded-2xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 z-10 relative">
@@ -177,10 +128,10 @@ export default function WeeklyDuesPage() {
               </span>
             </div>
             <h1 className="text-2xl font-bold text-white tracking-wider flex items-center gap-2">
-              <CalendarCheck className="w-7 h-7 text-[#C8A24C]" /> เช็คชื่อส่งเงินประจำสัปดาห์ (ค่าต๋งแก๊ง)
+              <CalendarCheck className="w-7 h-7 text-[#C8A24C]" /> เช็คชื่อส่งเงินประจำสัปดาห์ ($30,000)
             </h1>
             <p className="text-xs text-[#888888] mt-1">
-              ตารางตรวจสอบสมาชิกแก๊งทุกคนที่ต้องส่งเงิน $30,000 เข้าตู้เซฟกลางประจำสัปดาห์
+              ตารางแสดงสถานะการส่งเงินค่าต๋งแก๊งประจำสัปดาห์ของสมาชิกทุกคน
             </p>
           </div>
 
@@ -192,6 +143,18 @@ export default function WeeklyDuesPage() {
               <RotateCcw className="w-4 h-4" /> เริ่มสัปดาห์ใหม่ (Reset สัปดาห์นี้)
             </button>
           )}
+        </div>
+      </div>
+
+      {/* Automatic Sync Info Banner */}
+      <div className="bg-[#141414] border border-[#C8A24C]/30 rounded-xl p-4 flex items-start gap-3">
+        <Info className="w-5 h-5 text-[#C8A24C] shrink-0 mt-0.5" />
+        <div className="text-xs text-[#CCCCCC]">
+          <p className="font-bold text-white mb-0.5">💡 ระบบเชื่อมโยงการอนุมัติอัตโนมัติ (Auto-Sync):</p>
+          <p className="text-[#A0A0A0]">
+            เมื่อสมาชิกทำรายการฝากเงิน $30,000 เข้าตู้เซฟกลางในหน้า <span className="text-[#C8A24C] font-bold">ระบบการเงิน (/finance)</span> และได้รับการอนุมัติเรียบร้อยแล้ว 
+            ระบบจะอัปเดตสถานะของสมาชิกคนนั้นในหน้านี้เป็น <span className="text-[#2ECC71] font-bold">"ส่งแล้ว ✅"</span> โดยอัตโนมัติทันที
+          </p>
         </div>
       </div>
 
@@ -283,11 +246,11 @@ export default function WeeklyDuesPage() {
                 <th className="p-4">สมาชิก</th>
                 <th className="p-4">ยศตำแหน่ง</th>
                 <th className="p-4">เบอร์โทรศัพท์ IC</th>
-                <th className="p-4">ยอดเงินที่ต้องส่ง</th>
-                <th className="p-4">สถานะการส่งเงิน</th>
+                <th className="p-4">ยอดบังคับส่ง</th>
+                <th className="p-4">สถานะการส่งเงินสัปดาห์นี้</th>
                 <th className="p-4">หลักฐานสลิป</th>
-                <th className="p-4">เวลาที่ส่งเงิน</th>
-                <th className="p-4 text-right">ดำเนินการ</th>
+                <th className="p-4">วันที่อนุมัติ / ส่งเงิน</th>
+                {isRoleAllowed(["Boss", "Miniboss"]) && <th className="p-4 text-right">ปรับเปลี่ยนสถานะ</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#2A2A2A]">
@@ -330,11 +293,11 @@ export default function WeeklyDuesPage() {
                   <td className="p-4">
                     {m.status === "Paid" ? (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#2ECC71]/15 text-[#2ECC71] border border-[#2ECC71]/40 rounded-full font-bold text-[11px]">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> ส่งแล้ว ($30,000)
+                        <CheckCircle2 className="w-3.5 h-3.5" /> ส่งเงินแล้ว ✅ ($30,000)
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E74C3C]/15 text-[#E74C3C] border border-[#E74C3C]/40 rounded-full font-bold text-[11px] animate-pulse">
-                        <XCircle className="w-3.5 h-3.5" /> ยังไม่ได้ส่งเงิน
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E74C3C]/15 text-[#E74C3C] border border-[#E74C3C]/40 rounded-full font-bold text-[11px]">
+                        <XCircle className="w-3.5 h-3.5" /> ยังไม่ได้ส่งเงิน ❌
                       </span>
                     )}
                   </td>
@@ -364,121 +327,32 @@ export default function WeeklyDuesPage() {
                     {m.paid_at ? new Date(m.paid_at).toLocaleString("th-TH") : "-"}
                   </td>
 
-                  {/* Action Buttons */}
-                  <td className="p-4 text-right space-x-2">
-                    {m.status === "Unpaid" ? (
-                      <button
-                        onClick={() =>
-                          setPayModal({
-                            isOpen: true,
-                            memberID: m.member_id,
-                            memberName: m.character_name,
-                          })
-                        }
-                        className="px-3 py-1.5 gold-button rounded-lg text-xs font-bold shadow-md"
-                      >
-                        💸 ส่งเงิน ($30,000)
-                      </button>
-                    ) : (
-                      isRoleAllowed(["Boss", "Miniboss"]) && (
+                  {/* Action Buttons for Boss / Miniboss */}
+                  {isRoleAllowed(["Boss", "Miniboss"]) && (
+                    <td className="p-4 text-right">
+                      {m.status === "Unpaid" ? (
+                        <button
+                          onClick={() => handleToggleStatus(m.member_id, "Paid", m.character_name)}
+                          className="px-3 py-1.5 bg-[#2ECC71]/15 text-[#2ECC71] border border-[#2ECC71]/40 hover:bg-[#2ECC71]/30 rounded-lg text-xs font-bold transition-all"
+                        >
+                          ปรับเป็นส่งแล้ว
+                        </button>
+                      ) : (
                         <button
                           onClick={() => handleToggleStatus(m.member_id, "Unpaid", m.character_name)}
                           className="px-2.5 py-1 bg-[#E74C3C]/10 text-[#E74C3C] border border-[#E74C3C]/30 hover:bg-[#E74C3C]/20 rounded text-[10px] font-bold"
                         >
                           ปรับเป็นยังไม่ส่ง
                         </button>
-                      )
-                    )}
-                  </td>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
-
-      {/* Pay Weekly Dues Modal */}
-      <AnimatePresence>
-        {payModal.isOpen && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md bg-[#141414] border border-[#C8A24C]/40 rounded-xl p-6 shadow-2xl"
-            >
-              <h2 className="text-lg font-bold text-white uppercase tracking-wider mb-1 flex items-center gap-2">
-                <CalendarCheck className="w-5 h-5 text-[#C8A24C]" /> บันทึกการส่งเงินประจำสัปดาห์
-              </h2>
-              <p className="text-xs text-[#888888] mb-4">
-                สำหรับสมาชิก: <span className="text-[#C8A24C] font-bold">{payModal.memberName}</span>
-              </p>
-
-              <form onSubmit={handlePayDuesSubmit} className="space-y-4">
-                <div>
-                  <label className="text-[11px] font-bold text-[#888888] uppercase block mb-1">
-                    จำนวนเงิน ($)
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={payAmount}
-                    onChange={(e) => setPayAmount(Number(e.target.value))}
-                    className="w-full bg-[#090909] border border-[#2A2A2A] focus:border-[#C8A24C] rounded-lg p-2.5 text-xs text-white focus:outline-none font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-bold text-[#888888] uppercase block mb-1">
-                    แนบรูปสลิป / หลักฐานการโอนเงิน (URL รูปภาพ)
-                  </label>
-                  <input
-                    type="url"
-                    value={proofImage}
-                    onChange={(e) => setProofImage(e.target.value)}
-                    placeholder="https://i.imgur.com/example.jpg หรือลิงก์รูปสลิป..."
-                    className="w-full bg-[#090909] border border-[#2A2A2A] focus:border-[#C8A24C] rounded-lg p-2.5 text-xs text-white focus:outline-none"
-                  />
-                  {proofImage && (
-                    <div className="mt-2 relative rounded-lg border border-[#2A2A2A] overflow-hidden max-h-32 bg-[#090909] p-1 flex justify-center">
-                      <img src={proofImage} alt="สลิป" className="object-contain max-h-28 rounded" />
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-bold text-[#888888] uppercase block mb-1">
-                    หมายเหตุเพิ่มเติม (ถ้ามี)
-                  </label>
-                  <textarea
-                    value={payNote}
-                    onChange={(e) => setPayNote(e.target.value)}
-                    rows={2}
-                    placeholder="หมายเหตุการส่งเงินค่าต๋ง..."
-                    className="w-full bg-[#090909] border border-[#2A2A2A] focus:border-[#C8A24C] rounded-lg p-2.5 text-xs text-white focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setPayModal({ isOpen: false, memberID: null, memberName: "" })}
-                    className="flex-1 py-2.5 border border-[#2A2A2A] rounded-lg text-xs font-bold text-[#888888] hover:text-white"
-                  >
-                    ยกเลิก
-                  </button>
-                  <button
-                    type="submit"
-                    className="flex-1 py-2.5 gold-button rounded-lg text-xs font-bold uppercase"
-                  >
-                    ยืนยันส่งเงิน ($30,000)
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
       {/* Slip Preview Modal */}
       <AnimatePresence>

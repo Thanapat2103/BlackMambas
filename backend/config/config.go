@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"strings"
 )
 
 type Config struct {
@@ -27,13 +28,19 @@ func LoadConfig() Config {
 	}
 
 	dbDriver := os.Getenv("DB_DRIVER")
-	if dbDriver == "" {
-		dbDriver = "sqlite"
-	}
-
 	dbSource := os.Getenv("DB_SOURCE")
 	if dbSource == "" {
+		dbSource = os.Getenv("DATABASE_URL")
+	}
+	if dbSource == "" {
 		dbSource = "gang_ledger.db"
+	}
+
+	if strings.HasPrefix(dbSource, "postgres://") || strings.HasPrefix(dbSource, "postgresql://") {
+		dbDriver = "postgres"
+	}
+	if dbDriver == "" {
+		dbDriver = "sqlite"
 	}
 
 	discordWebhook := os.Getenv("DISCORD_WEBHOOK_URL")

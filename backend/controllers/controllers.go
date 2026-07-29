@@ -670,6 +670,36 @@ func (ctl *Controller) ApproveTransaction(c *gin.Context) {
 			member.TotalDeposit += tx.Amount
 			member.TotalTransaction++
 			ctl.DB.Save(&member)
+
+			// Auto sync to WeeklyDues if deposit is >= 30,000 or mentions weekly dues
+			if tx.Amount >= 30000 || strings.Contains(tx.Category, "สัปดาห์") || strings.Contains(tx.Category, "ต๋ง") {
+				year, week := getCurrentYearAndWeek()
+				var dues models.WeeklyDues
+				err := ctl.DB.Where("member_id = ? AND year = ? AND week_number = ?", member.ID, year, week).First(&dues).Error
+				now := time.Now()
+				if err != nil {
+					dues = models.WeeklyDues{
+						MemberID:   member.ID,
+						Year:       year,
+						WeekNumber: week,
+						Amount:     tx.Amount,
+						Status:     "Paid",
+						ProofImage: tx.ProofImage,
+						PaidAt:     &now,
+						Note:       tx.Note,
+					}
+					ctl.DB.Create(&dues)
+				} else {
+					dues.Status = "Paid"
+					dues.Amount = tx.Amount
+					if tx.ProofImage != "" {
+						dues.ProofImage = tx.ProofImage
+					}
+					dues.PaidAt = &now
+					ctl.DB.Save(&dues)
+				}
+				ctl.Hub.Broadcast("DUES_UPDATE", dues)
+			}
 		}
 	} else if tx.Type == "Withdraw" {
 		if vault.CurrentBalance < tx.Amount {
